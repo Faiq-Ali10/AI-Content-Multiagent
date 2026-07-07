@@ -1,16 +1,23 @@
-fastapi
-uvicorn
-pydantic
-python-dotenv
+fastapi==0.135.1
+uvicorn==0.41.0
+pydantic==2.12.5
+python-dotenv==1.2.2
 
-langchain
-langchain-groq
-langgraph
+langchain==1.2.11
+langchain-groq==1.1.2
+langgraph==1.1.0
+llm-guard==0.3.16
 
-transformers
-torch
-scipy
+transformers==4.51.3
+torch==2.10.0
+scipy==1.17.1
+accelerate==1.13.0
+sentencepiece==0.2.1
 
-accelerate
-sentencepiece
-gradio_client
+gradio_client==2.4.0
+edge-tts==7.2.8
+ffmpeg-python==0.2.0
+requests==2.32.5
+openai-whisper==20250625
+
+pytest==9.1.1

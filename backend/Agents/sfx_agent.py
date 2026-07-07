@@ -6,6 +6,10 @@ import wave
 from typing import TypedDict
 
 from langgraph.graph import StateGraph
+from exception.custom_exception import BackendException, ExternalServiceError, SFXGenerationError
+from logger.custom_logger import get_logger
+
+logger = get_logger(__name__)
 
 # Force Python to look at the main backend folder BEFORE importing local packages
 root_folder = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -144,8 +148,11 @@ class SFXAgent:
 
             return out_buf.getvalue(), round(target_frames / float(framerate), 3)
         except Exception as e:
-            print(f"@@ WAV Parsing Error: {str(e)} @@")
-            return None, None
+            raise SFXGenerationError(
+                "Failed to normalize WAV duration",
+                details={"target_seconds": target_seconds},
+                cause=e,
+            ) from e
 
     def sfx_parser_node(self, state: AgentState) -> AgentState:
         original = str(state.get("original") or "")
@@ -171,7 +178,7 @@ class SFXAgent:
 
         keyword = state.get("keyword", "heavy footsteps")
 
-        # Normalize incoming duration from supervisor/user. TangoFlux max is 30s.
+        # Normalize incoming duration from router/user. TangoFlux max is 30s.
         raw_duration = state.get("target_duration")
         clip_length = None
         try:
@@ -196,7 +203,10 @@ class SFXAgent:
         if clip_length > 30:
             clip_length = 30
 
-        print(f"@@ Generating {clip_length} seconds of SFX for: {keyword} @@")
+        logger.agent_history(
+            "Generating SFX",
+            extra_fields={"keyword": keyword, "clip_length": clip_length},
+        )
 
         hyphen = chr(45)
         space_name = f"declare{hyphen}lab/TangoFlux"
@@ -227,16 +237,26 @@ class SFXAgent:
                 if audio_bytes is not None:
                     audio_b64 = base64.b64encode(audio_bytes).decode("ascii")
                     if fixed_seconds is not None:
-                        print(
-                            f"@@ SFX normalized output length: {fixed_seconds} seconds @@"
+                        logger.agent_history(
+                            "SFX normalized output length",
+                            extra_fields={"seconds": fixed_seconds},
                         )
-                    print("@@ SFX Generated Successfully! @@")
+                    logger.agent_history("SFX generated successfully")
                 else:
-                    print("@@ SFX Failed: Received corrupted file from server @@")
+                    logger.errors(
+                        "SFX failed: received corrupted file from server",
+                        extra_fields={"keyword": keyword, "clip_length": clip_length},
+                    )
                     audio_b64 = None
 
+        except BackendException:
+            raise
         except Exception as e:
-            print(f"SFX generation error: {str(e)}")
+            raise ExternalServiceError(
+                "SFX generation failed",
+                details={"keyword": keyword, "clip_length": clip_length},
+                cause=e,
+            ) from e
 
         state["audio_b64"] = audio_b64
         state["duration"] = clip_length
@@ -259,13 +279,13 @@ class SFXAgent:
 if __name__ == "__main__":
     import base64
 
-    print("Initializing SFX Agent...")
+    logger.app_system("Initializing SFX Agent")
 
     agent = SFXAgent()
     app = agent.get_app()
 
     test_prompt = "make a sound of cows working on ground"
-    print(f"Running Test: {test_prompt}")
+    logger.app_system("Running SFX test", extra_fields={"prompt": test_prompt})
 
     initial_state = {"original": test_prompt, "target_duration": 10}
 
@@ -276,6 +296,8 @@ if __name__ == "__main__":
         output_path = "test_sfx.wav"
         with open(output_path, "wb") as f:
             f.write(base64.b64decode(audio_b64))
-        print(f"Success! SFX saved as {output_path} in your current folder!")
+        logger.app_system(
+            "SFX saved for test output", extra_fields={"output_path": output_path}
+        )
     else:
-        print("Test failed. No SFX data returned.")
+        logger.errors("SFX test failed: no data returned")

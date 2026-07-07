@@ -4,14 +4,14 @@ import scipy
 import io
 import shutil
 
-# ✅ Single cache directory inside /tmp
+# Single cache directory inside /tmp
 cache_dir = "/tmp/hf_cache"
 
-# ✅ Clean up old cache before starting (optional but helpful)
+# Clean up old cache before starting (optional but helpful)
 shutil.rmtree(cache_dir, ignore_errors=True)
 os.makedirs(cache_dir, exist_ok=True)
 
-# ✅ Environment variables to keep Hugging Face cache ephemeral
+# Environment variables to keep Hugging Face cache ephemeral
 os.environ["HF_HOME"] = cache_dir
 os.environ["TRANSFORMERS_CACHE"] = cache_dir
 os.environ["HF_DATASETS_CACHE"] = cache_dir

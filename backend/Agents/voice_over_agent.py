@@ -1,5 +1,3 @@
-import os
-import sys
 import json
 import base64
 import asyncio
@@ -7,12 +5,16 @@ from typing import TypedDict
 import edge_tts
 from langgraph.graph import StateGraph
 
-# Force Python to look at the main backend folder BEFORE importing local packages
-root_folder = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-if root_folder not in sys.path:
-    sys.path.insert(0, root_folder)
-
 from prompts.voice_over.voice_over_parser_prompt import voice_over_parser_prompt
+from exception.custom_exception import (
+    BackendException,
+    LLMUnavailableError,
+    VoiceGenerationError,
+)
+import os
+from logger.custom_logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class VoiceState(TypedDict, total=False):
@@ -52,37 +54,36 @@ class VoiceAgent:
             original, previous_context if previous_context else None
         )
 
-        print("@@ Extracting Voice Settings from Llama-3 @@")
+        logger.agent_history("Extracting voice settings from LLM")
 
         try:
-            if self.llm is not None:
-                response = self.llm.invoke(prompt)
-
-                # Clean markdown and parse JSON
-                clean_json = (
-                    str(response.content)
-                    .strip()
-                    .replace("```json", "")
-                    .replace("```", "")
+            if self.llm is None:
+                raise LLMUnavailableError(
+                    "Voice agent requires a configured LLM",
+                    context={"agent": "voice_over", "stage": "parse_voice_node"},
                 )
-                settings = json.loads(clean_json)
 
-                # Map extracted JSON directly to State
-                state["transcript"] = settings.get("transcript", "")
-                state["gender"] = settings.get("gender", "Female")
-                state["speed"] = settings.get("speed", "+0%")
-                state["pitch"] = settings.get("pitch", "+0Hz")
-                state["voice_type"] = settings.get("voice_type", "en-US-AriaNeural")
-            else:
-                raise Exception("LLM Object is None")
+            response = self.llm.invoke(prompt)
 
+            clean_json = (
+                str(response.content).strip().replace("```json", "").replace("```", "")
+            )
+            settings = json.loads(clean_json)
+
+            state["transcript"] = settings.get("transcript", "")
+            state["gender"] = settings.get("gender", "Female")
+            state["speed"] = settings.get("speed", "+0%")
+            state["pitch"] = settings.get("pitch", "+0Hz")
+            state["voice_type"] = settings.get("voice_type", "en-US-AriaNeural")
+
+        except BackendException:
+            raise
         except Exception as e:
-            print(f"@@ Parsing Error: {str(e)} @@")
-            state["transcript"] = original
-            state["gender"] = "Female"
-            state["speed"] = "+0%"
-            state["pitch"] = "+0Hz"
-            state["voice_type"] = "en-US-AriaNeural"
+            raise VoiceGenerationError(
+                "Voice settings parsing failed",
+                details={"agent": "voice_over", "stage": "parse_voice_node"},
+                cause=e,
+            ) from e
 
         # Update memory for the next conversational turn
         state["previous_transcript"] = state["transcript"]
@@ -93,22 +94,37 @@ class VoiceAgent:
             "voice_type": state["voice_type"],
         }
 
-        print(f"@@ Target Script: {state['transcript'][:50]}... @@")
-        print(
-            f"@@ Target Voice: {state['voice_type']} (Speed: {state['speed']}, Pitch: {state['pitch']}) @@"
+        logger.agent_history(
+            "Voice settings resolved",
+            extra_fields={
+                "transcript_preview": state["transcript"][:50],
+                "voice_type": state["voice_type"],
+                "speed": state["speed"],
+                "pitch": state["pitch"],
+            },
         )
         return state
 
     def generate_voice_node(self, state: VoiceState) -> VoiceState:
+<<<<<<< Updated upstream
         import threading  # Import standard threading to isolate the event loop
 
+=======
+>>>>>>> Stashed changes
         # These are now pre-formatted by the LLM for Edge-TTS!
         transcript = state.get("transcript", "")
         voice_name = state.get("voice_type", "en-US-AriaNeural")
         rate_str = state.get("speed", "+0%")
         pitch_str = state.get("pitch", "+0Hz")
 
-        print(f"@@ Synthesizing Speech via Edge-TTS: {voice_name} @@")
+        logger.agent_history(
+            "Synthesizing speech via Edge-TTS",
+            extra_fields={
+                "voice_type": voice_name,
+                "speed": rate_str,
+                "pitch": pitch_str,
+            },
+        )
 
         async def run_tts():
             try:
@@ -116,22 +132,43 @@ class VoiceAgent:
                     text=transcript, voice=voice_name, rate=rate_str, pitch=pitch_str
                 )
 
+<<<<<<< Updated upstream
                 temp_path = "temp_voice.mp3"
                 await communicate.save(temp_path)
 
                 with open(temp_path, "rb") as audio_file:
+=======
+                out_path = "temp_voice_output.mp3"
+                await communicate.save(out_path)
+
+                with open(out_path, "rb") as audio_file:
+>>>>>>> Stashed changes
                     audio_bytes = audio_file.read()
                     state["audio_b64"] = base64.b64encode(audio_bytes).decode("ascii")
 
                 # Housekeeping: Remove local file after encoding to memory
-                if os.path.exists(temp_path):
-                    os.remove(temp_path)
+                try:
+                    os.remove(out_path)
+                except Exception:
+                    pass
 
-                print("@@ Audio Generated and Encoded to Base64 @@")
+                logger.agent_history(
+                    "Audio generated and encoded to Base64",
+                    extra_fields={"voice_type": voice_name},
+                )
 
             except Exception as e:
-                print(f"@@ TTS Engine Error: {str(e)} @@")
+                raise VoiceGenerationError(
+                    "Voice synthesis failed",
+                    details={
+                        "voice_type": voice_name,
+                        "rate": rate_str,
+                        "pitch": pitch_str,
+                    },
+                    cause=e,
+                ) from e
 
+<<<<<<< Updated upstream
         # THE FIX: Isolate the async execution in a new thread
         # This prevents the "asyncio.run() cannot be called from a running event loop" error in FastAPI
         def thread_worker():
@@ -140,6 +177,10 @@ class VoiceAgent:
         tts_thread = threading.Thread(target=thread_worker)
         tts_thread.start()
         tts_thread.join()  # Wait for the thread to finish before returning the state
+=======
+        # Run the async TTS directly
+        asyncio.run(run_tts())
+>>>>>>> Stashed changes
 
         return state
 
@@ -163,12 +204,12 @@ if __name__ == "__main__":
 
     # Initial Test
     test_prompt = "Say 'Hello Faiq, your agent is ready,  how can i help you you can ask me anything' in a sweet female voice"
-    print(f"\n--- Turn 1: {test_prompt} ---")
+    logger.app_system("Voice agent test turn 1", extra_fields={"prompt": test_prompt})
     state_1 = app.invoke({"original": test_prompt})
 
     # Follow-up Test (Sticky Memory Check)
     follow_up = "Now add 'Let's build something amazing' at the end"
-    print(f"\n--- Turn 2: {follow_up} ---")
+    logger.app_system("Voice agent test turn 2", extra_fields={"prompt": follow_up})
     # We pass the full state back to maintain memory
     state_2 = app.invoke(
         {
@@ -183,4 +224,7 @@ if __name__ == "__main__":
     if audio_data:
         with open("final_output.mp3", "wb") as f:
             f.write(base64.b64decode(audio_data))
-        print("\nSuccess! Final voice with memory saved as final_output.mp3")
+        logger.app_system(
+            "Final voice with memory saved",
+            extra_fields={"output_path": "final_output.mp3"},
+        )

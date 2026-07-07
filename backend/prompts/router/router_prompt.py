@@ -1,4 +1,4 @@
-def supervisor_system_prompt() -> str:
+def router_system_prompt() -> str:
     return """
 You are a strict JSON routing engine for an AI Content Creation Platform.
 Your ONLY output is a single valid JSON object with a "route" key and optional parameter keys.

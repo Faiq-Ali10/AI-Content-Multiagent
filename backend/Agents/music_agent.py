@@ -2,6 +2,9 @@ from typing import TypedDict
 from prompts.music.refine_prompt import refine_prompt
 from models.music import generate_music
 from langgraph.graph import StateGraph
+from logger.custom_logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class AgentState(TypedDict, total=False):
@@ -19,13 +22,14 @@ class MusicAgent:
 
     def refiner_node(self, state: AgentState) -> AgentState:
         prompt = refine_prompt(str(state.get("original")), str(state.get("previous")))
-        print("@@refiner@@\n")
-        print(prompt)
-        print("@@refiner@@\n")
+        logger.agent_history(
+            "Music refiner prompt prepared", extra_fields={"prompt": prompt}
+        )
         response = self.llm.invoke(prompt)
-        print("@@refiner_response@@\n")
-        print(response.content)
-        print("@@refiner_response@@\n")
+        logger.agent_history(
+            "Music refiner response received",
+            extra_fields={"response": response.content},
+        )
 
         state["refined"] = str(response.content)
         return state

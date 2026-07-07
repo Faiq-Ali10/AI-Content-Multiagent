@@ -5,6 +5,9 @@ from prompts.image.refine_prompt import image_refine_prompt
 
 # Import Models
 from models.image_gen import generate_image_data
+from logger.custom_logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class AgentState(TypedDict, total=False):
@@ -27,15 +30,16 @@ class ImageAgent:
             str(state.get("original")), str(state.get("previous"))
         )
 
-        print("@@Img Refiner@@\n")
-        print(prompt)
-        print("@@Img Refiner@@\n")
+        logger.agent_history(
+            "Image refiner prompt prepared", extra_fields={"prompt": prompt}
+        )
 
         response = self.llm.invoke(prompt)
 
-        print("@@Img Refiner_response@@\n")
-        print(response.content)
-        print("@@Img Refiner_response@@\n")
+        logger.agent_history(
+            "Image refiner response received",
+            extra_fields={"response": response.content},
+        )
 
         # 3. Update State
         state["refined"] = str(response.content)

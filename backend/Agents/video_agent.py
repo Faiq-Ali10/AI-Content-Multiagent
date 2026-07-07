@@ -5,6 +5,14 @@ from typing import TypedDict
 from langgraph.graph import StateGraph
 from config import Settings
 from prompts.video.extract_keyword_prompt import extract_keyword_prompt
+from exception.custom_exception import (
+    BackendException,
+    ExternalServiceError,
+    VideoFetchError,
+)
+from logger.custom_logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class AgentState(TypedDict, total=False):
@@ -23,9 +31,9 @@ class Pixel_Video_Agent:
         prompt = extract_keyword_prompt(
             str(state.get("original")), state.get("previous", "")
         )
-        print("@@ Extract Keyword Prompt @@\n")
-        print(prompt)
-        print("@@ Extract Keyword Prompt @@\n")
+        logger.agent_history(
+            "Video keyword prompt prepared", extra_fields={"prompt": prompt}
+        )
 
         response = self.llm.invoke(prompt)
 
@@ -35,13 +43,15 @@ class Pixel_Video_Agent:
             keyword.replace('"', "").replace("Keywords:", "").replace("Keywords", "")
         )
 
-        print(f"@@ Extracted Keywords: {keyword} @@")
+        logger.agent_history(
+            "Video keywords extracted", extra_fields={"keyword": keyword}
+        )
         state["keyword"] = keyword
         return state
 
     def fetch_video_node(self, state: AgentState) -> AgentState:
         keyword = state.get("keyword", "nature")
-        print(f"@@ Fetching B Roll for: {keyword} @@")
+        logger.agent_history("Fetching video B-roll", extra_fields={"keyword": keyword})
 
         url = f"https://api.pexels.com/videos/search?query={keyword}&per_page=1"
         headers = {"Authorization": self.api_key}
@@ -63,8 +73,29 @@ class Pixel_Video_Agent:
                         state["video_b64"] = base64.b64encode(vid_res.content).decode(
                             "ascii"
                         )
+                    else:
+                        raise ExternalServiceError(
+                            "Pexels video download failed",
+                            details={"status_code": vid_res.status_code},
+                            context={"provider": "pexels", "keyword": keyword},
+                        )
+            else:
+                raise ExternalServiceError(
+                    "Pexels video search failed",
+                    details={
+                        "status_code": res.status_code,
+                        "response_text": res.text[:500],
+                    },
+                    context={"provider": "pexels", "keyword": keyword},
+                )
+        except BackendException:
+            raise
         except Exception as e:
-            print(f"Error fetching video: {str(e)}")
+            raise VideoFetchError(
+                "Video fetching failed",
+                details={"provider": "pexels", "keyword": keyword},
+                cause=e,
+            ) from e
 
         return state
 
