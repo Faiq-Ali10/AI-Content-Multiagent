@@ -1,87 +1,118 @@
-# ----------------------
-# OS files
-# ----------------------
-.DS_Store
-Thumbs.db
+# =========================
+# Multiagent AI Studio
+# Full-Stack .gitignore
+# =========================
 
-# ----------------------
-# Python
-# ----------------------
+# -------------------------
+# Node.js / React (Frontend)
+# -------------------------
+node_modules/
+frontend/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+dist/
+dist-ssr/
+build/
+frontend/dist/
+frontend/build/
+.eslintcache
+*.tsbuildinfo
+
+# -------------------------
+# Python (Backend)
+# -------------------------
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
+*$py.class
 *.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
 
 # Virtual environments
 venv/
 env/
 ENV/
 .venv/
+backend/.venv/
+env.bak/
+venv.bak/
 
-# Python packaging
-build/
-dist/
-*.egg-info/
-.eggs/
-
-# Jupyter Notebook
-.ipynb_checkpoints/
-
-# ----------------------
-# Node.js
-# ----------------------
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# Build outputs
-dist/
-build/
-
-# ----------------------
-# Environment variables
-# ----------------------
-.env
-.env.*
-*.env
-.venv/
-
-# ----------------------
-# Logs
-# ----------------------
-logs/
-*.log
-
-# ----------------------
-# IDE / Editor
-# ----------------------
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# ----------------------
-# Database
-# ----------------------
+# -------------------------
+# Application Data / Media
+# -------------------------
+# Ignore local databases
 *.sqlite3
 *.db
 
-# ----------------------
-# Django specific
-# ----------------------
-*.log
-*.pot
-*.pyc
-db.sqlite3
-media/
+# Ignore generated media files in local testing
+backend/media/
+backend/uploads/
+backend/outputs/
+*.mp4
+*.mp3
+*.wav
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
 
-# ----------------------
-# Misc
-# ----------------------
+# -------------------------
+# Environment Variables
+# -------------------------
+.env
+.env.*
+!.env.example
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# -------------------------
+# Logs & Caches
+# -------------------------
+logs/
+*.log
+backend/logs/
 coverage/
 .cache/
 tmp/
 temp/
+.pytest_cache/
+
+# -------------------------
+# OS / IDE / Editor
+# -------------------------
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+Thumbs.db

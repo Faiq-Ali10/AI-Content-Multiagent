@@ -11,25 +11,25 @@ Dottie AI Creative Studio is a full-stack application that leverages LangGraph a
 - **🎵 Music Generation**: AI-powered music composition and generation
 - **🖼️ Image Creation**: Intelligent image generation from text descriptions
 - **🎥 Video Production**: Automatic video synthesis and editing
-- **🎙️ Voice-Over Generation**: Natural voice synthesis for narration
-- **📝 Subtitle Generation**: Automatic subtitle creation and synchronization
+- **🎙️ Voice-Over Generation**: Natural voice synthesis for narration using Edge TTS
+- **📝 Subtitle Generation**: Automatic subtitle creation and synchronization using Whisper
 - **🔊 Sound Effects**: Context-aware SFX generation
-- **🧠 Smart Planning**: Multi-step content planning with safety checks
+- **🧠 Smart Planning**: Multi-step content planning with safety checks using LLM Guard
 
 ## 🏗️ Architecture
 
 ### System Components
 
-```
+```text
 ┌─────────────────────────────────────────┐
-│     Frontend (React/HTML)               │
+│     Frontend (Vite/React)               │
 │  Dottie AI Creative Studio UI           │
 └────────────────┬────────────────────────┘
                  │ HTTP/REST API
 ┌────────────────▼────────────────────────┐
 │     FastAPI Backend (main.py)           │
 │  - CORS enabled for frontend            │
-│  - Static file serving                  │
+│  - Static media serving                 │
 │  - Media cleanup janitor                │
 └────────────────┬────────────────────────┘
                  │ Orchestration
@@ -37,29 +37,29 @@ Dottie AI Creative Studio is a full-stack application that leverages LangGraph a
 │   Router Agent (LangGraph)              │
 │  - Routes requests to agents            │
 │  - Coordinates agent workflows          │
-└─────┬──────┬──────┬──────┬──────┬───────┘
-      │      │      │      │      │
-  ┌───▼─┐ ┌──▼──┐ ┌─▼──┐ ┌─▼──┐ ┌─▼──┐
- │Plan │ │Music│ │Image│ │Video│ │Voice│
- └──────┘ └─────┘ └─────┘ └──────┘ └─────┘
+└─────┬──────┬──────┬──────┬────────┬─────┘
+      │      │      │      │        │
+  ┌───▼─┐ ┌──▼──┐ ┌─▼───┐ ┌─▼───┐ ┌─▼────┐
+  │Plan │ │Music│ │Image│ │Video│ │Voice │
+  └─────┘ └─────┘ └─────┘ └─────┘ └──────┘
       │      │      │      │      │
  ┌────▼──────▼──────▼──────▼──────▼────┐
- │    Specialized Models & APIs         │
- │ - HuggingFace Transformers           │
- │ - Groq LLM API                       │
- │ - Pexels Image API                   │
- │ - Pollinations API                   │
- │ - Google API                         │
- └──────────────────────────────────────┘
+ │    Specialized Models & APIs        │
+ │ - HuggingFace Transformers          │
+ │ - Groq LLM API                      │
+ │ - Pexels Image API                  │
+ │ - Pollinations API                  │
+ │ - OpenAI Whisper / Edge TTS         │
+ └─────────────────────────────────────┘
 ```
 
 ### Backend Structure
 
-```
+```text
 backend/
-├── main.py                 # FastAPI application entry point
+├── main.py                # FastAPI application entry point
 ├── config.py              # Configuration and API keys
-├── Agents/                # Specialized AI agents
+├── agents/                # Specialized AI agents
 │   ├── router_agent.py          # Orchestrates all agents
 │   ├── planner_agent.py         # Content planning
 │   ├── music_agent.py           # Music generation
@@ -69,31 +69,31 @@ backend/
 │   ├── subtitle_agent.py        # Subtitle generation
 │   └── sfx_agent.py             # Sound effects
 ├── models/                # AI models and LLM interfaces
-│   ├── llm.py            # LLM model wrapper
-│   ├── image_gen.py      # Image generation models
-│   └── music.py          # Music generation models
-├── prompts/              # System prompts for agents
-│   ├── planner/
-│   ├── music/
-│   ├── image/
-│   ├── video/
-│   ├── voice_over/
-│   ├── sfx/
-│   └── router/
-├── utils/               # Utility functions
-│   └── subtitle_utils.py
-├── generated_media/     # Output directory for generated content
-├── requirements.txt     # Python dependencies
-└── README.md           # Backend documentation
+│   ├── llm.py                   # LLM model wrapper
+│   ├── image_gen.py             # Image generation models
+│   └── music.py                 # Music generation models
+├── prompts/               # System prompts for agents
+├── exception/             # Custom exception handling
+├── logger/                # Application logging
+├── schemas/               # Pydantic validation models
+├── utils/                 # Utility functions
+├── tests/                 # Unit and integration tests
+├── generated_media/       # Output directory for generated content
+└── requirements.txt       # Python dependencies
 ```
 
 ### Frontend Structure
 
-```
+```text
 frontend/
-├── index.html           # Main UI application
-├── requirements.txt     # Frontend dependencies (if any)
-└── [static assets]      # CSS, JavaScript, etc.
+├── src/
+│   ├── components/      # React UI components (ChatArea, InputBar, etc.)
+│   ├── App.jsx          # Main application component
+│   ├── main.jsx         # React application entry point
+│   └── index.css        # Application styles
+├── index.html           # HTML template
+├── package.json         # NPM dependencies and scripts
+└── vite.config.js       # Vite build configuration
 ```
 
 ## 🚀 Quick Start
@@ -101,7 +101,8 @@ frontend/
 ### Prerequisites
 
 - Python 3.8+
-- pip or conda
+- Node.js 18+ and npm
+- FFmpeg (must be installed on your system)
 - API Keys for:
   - Groq API (for LLM)
   - HuggingFace Token (for transformers)
@@ -113,24 +114,10 @@ frontend/
 
 1. **Clone or setup the project**
    ```bash
-   cd d:\Projects\content_agent
+   cd Multiagent-AI-Studio
    ```
 
-2. **Create a virtual environment**
-   ```bash
-   python -m venv .venv
-   .venv\Scripts\activate  # On Windows
-   # or
-   source .venv/bin/activate  # On macOS/Linux
-   ```
-
-3. **Install backend dependencies**
-   ```bash
-   cd backend
-   pip install -r requirements.txt
-   ```
-
-4. **Configure API keys**
+2. **Configure API keys**
    Create a `.env` file in the `backend/` directory:
    ```env
    GROQ_API_KEY=your_groq_key
@@ -140,20 +127,45 @@ frontend/
    GOOGLE_API_KEY=your_google_key
    ```
 
-### Running the Application
-
-1. **Start the backend server**
+3. **Backend Setup**
    ```bash
    cd backend
+   python -m venv .venv
+   
+   # Activate virtual environment
+   .venv\Scripts\activate      # On Windows
+   source .venv/bin/activate   # On macOS/Linux
+   
+   pip install -r requirements.txt
+   ```
+
+4. **Frontend Setup**
+   ```bash
+   cd ../frontend
+   npm install
+   ```
+
+### Running the Application
+
+You will need two terminal windows to run both servers concurrently.
+
+1. **Start the backend server (Terminal 1)**
+   ```bash
+   cd backend
+   .venv\Scripts\activate
    uvicorn main:app --reload --host 0.0.0.0 --port 8000
    ```
    The API will be available at `http://localhost:8000`
 
-2. **Access the frontend**
-   Open your browser and navigate to the frontend URL (typically served by the FastAPI app)
+2. **Start the frontend server (Terminal 2)**
+   ```bash
+   cd frontend
+   npm run dev
+   ```
+   Access the frontend at `http://localhost:5173`
 
 3. **Generate content**
-   Submit a prompt through the UI, and Dottie will orchestrate the agents to create your multimedia content.
+   Submit a prompt through the React UI, and Dottie will orchestrate the agents to create your multimedia content.
 
 ## 📋 API Endpoints
 
@@ -161,7 +173,7 @@ The backend provides REST API endpoints for content generation. Check the FastAP
 
 ### Main Workflow
 
-1. **User submits prompt** → Frontend sends to backend
+1. **User submits prompt** → Frontend sends to backend `/api/generate`
 2. **Backend receives request** → FastAPI processes it
 3. **Router Agent** analyzes request and creates a workflow plan
 4. **Planner Agent** breaks down the task with safety checks
@@ -173,7 +185,7 @@ The backend provides REST API endpoints for content generation. Check the FastAP
    - Subtitle Agent creates captions
    - SFX Agent adds sound effects
 6. **Generated media** is stored in `generated_media/`
-7. **Response** is sent back to frontend with media URLs
+7. **Response** is streamed back to frontend with status updates and final media URLs
 
 ## 🔧 Configuration
 
@@ -196,15 +208,19 @@ Located in `backend/config.py`:
 ## 📦 Dependencies
 
 ### Backend
-- **FastAPI**: Web framework for APIs
-- **Uvicorn**: ASGI server
-- **LangChain**: LLM and chain orchestration
-- **LangGraph**: Agent graph orchestration
-- **Transformers**: Hugging Face models
-- **Torch**: Deep learning framework
-- **SciPy**: Scientific computing
+- **FastAPI** / **Uvicorn**: Web framework and ASGI server
+- **LangChain** / **LangGraph**: LLM and agent graph orchestration
+- **LLM-Guard**: Security and prompt safety validation
+- **Transformers** / **Torch**: Deep learning and Hugging Face models
+- **OpenAI Whisper**: Speech recognition and subtitle generation
+- **Edge-TTS**: Text-to-speech synthesis
+- **FFmpeg-Python**: Audio/Video processing
+- **Gradio Client**: For interfacing with remote Gradio models
 
-See `backend/requirements.txt` for the complete list.
+### Frontend
+- **React 18** / **ReactDOM**: UI Framework
+- **Vite**: Build tool and dev server
+- **Marked**: Markdown parsing for chat messages
 
 ## 🎨 Agent Details
 
@@ -232,15 +248,15 @@ See `backend/requirements.txt` for the complete list.
 ### Video Agent
 - Synthesizes videos from images and audio
 - Handles video composition and effects
-- Uses Pixel Video technology
+- Manages video attachments via `/api/upload_video`
 
 ### Voice Agent
-- Generates natural voice-overs
+- Generates natural voice-overs via Edge TTS
 - Supports multiple languages and voices
 - Parses and formats voice requirements
 
 ### Subtitle Agent
-- Generates accurate subtitles
+- Generates accurate subtitles via OpenAI Whisper
 - Synchronizes with video timeline
 - Supports multiple languages
 
@@ -252,17 +268,17 @@ See `backend/requirements.txt` for the complete list.
 ## 🧹 Media Cleanup
 
 The backend includes an automatic janitor service that:
-- Runs every 2 minutes
-- Removes generated media files older than 100 seconds
+- Runs periodically in the background
+- Removes generated media files older than the specified age limit
 - Prevents disk space overflow
-- Runs asynchronously in the background
 
 ## 🔐 Security Considerations
 
 - API keys should never be committed to version control
 - Use environment variables for sensitive data
-- CORS is configured for secure cross-origin requests
+- CORS is configured for secure cross-origin requests from the React frontend
 - Input validation is performed by Pydantic models
+- LLM Guard is used for prompt sanitization
 
 ## 🐛 Troubleshooting
 
@@ -274,10 +290,8 @@ netstat -ano | findstr :8000
 taskkill /PID <PID> /F
 ```
 
-### API Key Issues
-- Verify all required API keys are set in `.env`
-- Check API key validity and permissions
-- Ensure keys have appropriate quotas
+### FFmpeg Not Found Error
+- Ensure FFmpeg is installed and added to your system's PATH.
 
 ### Module Import Errors
 ```bash
@@ -285,43 +299,23 @@ taskkill /PID <PID> /F
 pip install --upgrade -r backend/requirements.txt
 ```
 
-### Generated Media Not Showing
-- Check `generated_media/` directory exists
-- Verify write permissions for the directory
-- Check backend logs for cleanup errors
-
 ## 📖 Documentation
 
-- **Backend**: See `backend/README.md`
 - **API Docs**: Available at `http://localhost:8000/docs` (Swagger UI)
-- **Agent Prompts**: System prompts in `backend/prompts/`
+- **Agent Prompts**: System prompts located in `backend/prompts/`
 
 ## 🤝 Contributing
 
 When contributing to this project:
 1. Follow the existing code structure
-2. Add new agents under `backend/Agents/`
+2. Add new agents under `backend/agents/`
 3. Add system prompts under `backend/prompts/`
-4. Update requirements.txt if adding dependencies
-5. Test with the FastAPI development server
+4. Update requirements/package.json if adding dependencies
+5. Test with the FastAPI and Vite development servers
 
 ## 📄 License
 
 Specify your project license here.
-
-## 🎯 Future Enhancements
-
-- [ ] Real-time media streaming
-- [ ] Batch processing support
-- [ ] Advanced caching for repeated requests
-- [ ] Multi-language support expansion
-- [ ] Custom agent creation interface
-- [ ] Performance analytics dashboard
-- [ ] Advanced error recovery mechanisms
-
-## 📧 Support
-
-For issues, questions, or feature requests, please create an issue in the project repository.
 
 ---
 

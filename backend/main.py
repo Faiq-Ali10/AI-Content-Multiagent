@@ -3,20 +3,17 @@ import os
 import tempfile
 import uuid
 from pathlib import Path
-<<<<<<< Updated upstream
 from typing import Optional, Dict, Any
-
-from fastapi import FastAPI, File, UploadFile, status
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-=======
+import time
+import asyncio
+import traceback
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, File, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import StreamingResponse
->>>>>>> Stashed changes
+from pydantic import BaseModel
 from langchain_core.messages import HumanMessage, AIMessage
 
 from agents.router_agent import ContentRouter
@@ -27,12 +24,8 @@ from llm_guard.input_scanners import PromptInjection
 
 logger = get_logger(__name__)
 
-<<<<<<< Updated upstream
-app = FastAPI(title="AI Creative Studio API")
-=======
 MEDIA_DIR = "generated_media"
-MAX_FILE_AGE_SECONDS = 180
-
+MAX_FILE_AGE_SECONDS = 900
 
 async def cleanup_old_media():
     """Runs continuously in the background to delete old files."""
@@ -43,7 +36,7 @@ async def cleanup_old_media():
                 for filename in os.listdir(MEDIA_DIR):
                     filepath = os.path.join(MEDIA_DIR, filename)
                     if os.path.isfile(filepath):
-                        file_age = now.__sub__(os.path.getmtime(filepath))
+                        file_age = now - os.path.getmtime(filepath)
                         if file_age > MAX_FILE_AGE_SECONDS:
                             os.remove(filepath)
                             logger.app_system(
@@ -60,16 +53,16 @@ async def cleanup_old_media():
 
         await asyncio.sleep(120)
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     janitor_task = asyncio.create_task(cleanup_old_media())
     yield
     janitor_task.cancel()
 
-
 app = FastAPI(title="AI Creative Studio API", lifespan=lifespan)
->>>>>>> Stashed changes
+
+os.makedirs(MEDIA_DIR, exist_ok=True)
+app.mount("/media", StaticFiles(directory=MEDIA_DIR), name="media")
 
 app.add_middleware(
     CORSMiddleware,
@@ -79,24 +72,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-<<<<<<< Updated upstream
-supervisor = ContentSupervisor()
-agent = supervisor.get_app()
-=======
-os.makedirs(MEDIA_DIR, exist_ok=True)
-app.mount("/media", StaticFiles(directory=MEDIA_DIR), name="media")
-
 router = ContentRouter()
 agent = router.get_app()
 
 # Prompt-injection scanner – initialised once at startup
 _injection_scanner = PromptInjection()
->>>>>>> Stashed changes
 
 _video_sessions: dict[str, tuple[str, str]] = {}
 
 
-<<<<<<< Updated upstream
 # === NEW CHAT CONTEXT MODEL ===
 class ChatContextMessage(BaseModel):
     role: str
@@ -123,9 +107,6 @@ class GenerateRequest(BaseModel):
 
 
 @app.post("/api/upload_video")
-=======
-@app.post("/api/upload_video", response_model=VideoUploadResponse)
->>>>>>> Stashed changes
 async def upload_video(file: UploadFile = File(...)):
     logger.api_access(
         "Upload video request received",
@@ -225,34 +206,14 @@ async def generate(req: GenerateRequest):
         try:
             final_state = initial_state.copy()
 
-<<<<<<< Updated upstream
             for event in agent.stream(initial_state):
                 node_name = list(event.keys())[0]
+                print(f"Node executing: {node_name}")
                 node_data = event[node_name]
-=======
-            async def run_graph():
-                try:
-                    async for event in agent.astream(initial_state):
-                        await queue.put(("event", event))
-                    await queue.put(("done", None))
-                except BackendException as e:
-                    await queue.put(("error", e.to_dict()))
-                except Exception as e:
-                    await queue.put(
-                        (
-                            "error",
-                            BackendException.wrap(
-                                e,
-                                "Backend graph execution failed",
-                                context={"phase": "run_graph"},
-                            ).to_dict(),
-                        )
-                    )
->>>>>>> Stashed changes
 
                 final_state.update(node_data)
 
-                if node_name == "supervisor":
+                if node_name == "router":
                     next_route = node_data.get("next")
                     violation = node_data.get("safety_violation", False)
 
@@ -274,68 +235,21 @@ async def generate(req: GenerateRequest):
                         msg = "🧠 Dottie is thinking..."
                     else:
                         msg = "✅ Wrapping up..."
+                        
+                    if next_route != "subtitle_node" and req.session_id in _video_sessions:
+                        filepath, _ = _video_sessions.pop(req.session_id)
+                        try:
+                            os.unlink(filepath)
+                        except OSError:
+                            pass
 
-<<<<<<< Updated upstream
                     yield json.dumps({"type": "status", "message": msg}) + "\n"
-=======
-                    elif msg_type == "error":
-                        if isinstance(data, dict):
-                            yield json.dumps(data) + "\n"
-                        else:
-                            yield json.dumps(
-                                BackendException(str(data)).to_dict()
-                            ) + "\n"
-                        return
-
-                    elif msg_type == "event":
-                        node_name = list(data.keys())[0]
-                        node_data = data[node_name]
-                        final_state.update(node_data)
-
-                        logger.agent_history(
-                            "Graph event received",
-                            extra_fields={
-                                "node": node_name,
-                                "keys": list(node_data.keys()),
-                            },
-                        )
-
-                        if node_name == "router":
-                            next_route = node_data.get("next")
-                            violation = node_data.get("safety_violation", False)
-
-                            if violation:
-                                msg = "🚨 Safety violation occurred! Routing to Dottie"
-                            elif next_route == "music_node":
-                                msg = "🎵 Generating Music"
-                            elif next_route == "image_node":
-                                msg = "🖼️ Generating Image"
-                            elif next_route == "video_node":
-                                msg = "🎥 Generating Video"
-                            elif next_route == "sfx_node":
-                                msg = "💥 Generating Sound Effects"
-                            elif next_route == "voice_over_node":
-                                msg = "🗣️ Generating Voiceover"
-                            elif next_route == "subtitle_node":
-                                msg = "📝 Adding Subtitles"
-                            elif next_route == "planner_node":
-                                msg = "🧠 Dottie is thinking"
-                            else:
-                                msg = "✅ Wrapping up"
-
-                            yield json.dumps({"type": "status", "message": msg}) + "\n"
-
-                except asyncio.TimeoutError:
-                    yield json.dumps({"type": "ping"}) + "\n"
->>>>>>> Stashed changes
+                    await asyncio.sleep(0.01)
 
             media_data = final_state.get("media_data")
             media_type = final_state.get("media_type")
+            media_url = None
 
-<<<<<<< Updated upstream
-            if media_type == "audio" and isinstance(media_data, bytes):
-                media_data = base64.b64encode(media_data).decode("utf8")
-=======
             if media_data:
                 ext = "bin"
                 if media_type == "audio":
@@ -346,7 +260,7 @@ async def generate(req: GenerateRequest):
                     ext = "jpg"
 
                 filename = f"{uuid.uuid4()}.{ext}"
-                filepath = os.path.join("generated_media", filename)
+                filepath = os.path.join(MEDIA_DIR, filename)
 
                 try:
                     raw_bytes = media_data
@@ -354,17 +268,17 @@ async def generate(req: GenerateRequest):
                         if media_data.startswith("http"):
                             media_url = media_data
                             media_data = None
-                        if media_data.startswith("data:"):
+                        elif media_data.startswith("data:"):
                             _, encoded = media_data.split(",", 1)
                             raw_bytes = base64.b64decode(encoded)
                         else:
                             raw_bytes = base64.b64decode(media_data)
 
-                    with open(filepath, "wb") as f:
-                        f.write(raw_bytes)
-
-                    media_url = f"http://localhost:8000/media/{filename}"
-                    media_data = None
+                    if media_data is not None:
+                        with open(filepath, "wb") as f:
+                            f.write(raw_bytes)
+                        media_url = f"http://localhost:8000/media/{filename}"
+                        media_data = None
                 except Exception as e:
                     raise MediaStorageError(
                         "Failed to persist generated media",
@@ -372,7 +286,6 @@ async def generate(req: GenerateRequest):
                         context={"session_id": req.session_id},
                         cause=e,
                     ) from e
->>>>>>> Stashed changes
 
             messages = final_state.get("messages", [])
             display_text = final_state.get("reasoning", "")
@@ -382,17 +295,10 @@ async def generate(req: GenerateRequest):
                 if isinstance(last_msg, AIMessage):
                     display_text = last_msg.content
 
-            video_still_valid = final_state.get("video_b64") is not None
-            returned_session_id = req.session_id if video_still_valid else ""
-
-            if not video_still_valid and req.session_id in _video_sessions:
-                filepath, _ = _video_sessions.pop(req.session_id)
-                try:
-                    os.unlink(filepath)
-                except OSError:
-                    pass
+            returned_session_id = req.session_id if req.session_id in _video_sessions else ""
 
             final_payload = {
+                "media_url": media_url,
                 "media_data": media_data,
                 "media_type": media_type,
                 "reasoning": display_text,
@@ -411,26 +317,10 @@ async def generate(req: GenerateRequest):
                 "previous_settings": final_state.get("previous_settings") or {},
             }
 
-<<<<<<< Updated upstream
             yield json.dumps({"type": "final", "data": final_payload}) + "\n"
-=======
-            logger.app_system(
-                "Generated final payload",
-                extra_fields={
-                    "session_id": returned_session_id,
-                    "media_type": media_type,
-                    "has_media_url": media_url is not None,
-                },
-            )
-
-            final_json_str = json.dumps({"type": "final", "data": final_payload}) + "\n"
-
-            chunk_size = 65536
-            for i in range(0, len(final_json_str), chunk_size):
-                yield final_json_str[i : i + chunk_size]
->>>>>>> Stashed changes
 
         except Exception as e:
+            traceback.print_exc()
             error = (
                 e
                 if isinstance(e, BackendException)

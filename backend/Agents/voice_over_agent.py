@@ -106,11 +106,8 @@ class VoiceAgent:
         return state
 
     def generate_voice_node(self, state: VoiceState) -> VoiceState:
-<<<<<<< Updated upstream
         import threading  # Import standard threading to isolate the event loop
 
-=======
->>>>>>> Stashed changes
         # These are now pre-formatted by the LLM for Edge-TTS!
         transcript = state.get("transcript", "")
         voice_name = state.get("voice_type", "en-US-AriaNeural")
@@ -132,23 +129,16 @@ class VoiceAgent:
                     text=transcript, voice=voice_name, rate=rate_str, pitch=pitch_str
                 )
 
-<<<<<<< Updated upstream
                 temp_path = "temp_voice.mp3"
                 await communicate.save(temp_path)
 
                 with open(temp_path, "rb") as audio_file:
-=======
-                out_path = "temp_voice_output.mp3"
-                await communicate.save(out_path)
-
-                with open(out_path, "rb") as audio_file:
->>>>>>> Stashed changes
                     audio_bytes = audio_file.read()
                     state["audio_b64"] = base64.b64encode(audio_bytes).decode("ascii")
 
                 # Housekeeping: Remove local file after encoding to memory
                 try:
-                    os.remove(out_path)
+                    os.remove(temp_path)
                 except Exception:
                     pass
 
@@ -168,7 +158,6 @@ class VoiceAgent:
                     cause=e,
                 ) from e
 
-<<<<<<< Updated upstream
         # THE FIX: Isolate the async execution in a new thread
         # This prevents the "asyncio.run() cannot be called from a running event loop" error in FastAPI
         def thread_worker():
@@ -177,10 +166,6 @@ class VoiceAgent:
         tts_thread = threading.Thread(target=thread_worker)
         tts_thread.start()
         tts_thread.join()  # Wait for the thread to finish before returning the state
-=======
-        # Run the async TTS directly
-        asyncio.run(run_tts())
->>>>>>> Stashed changes
 
         return state
 

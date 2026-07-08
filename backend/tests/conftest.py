@@ -15,7 +15,7 @@ if str(BACKEND_ROOT) not in sys.path:
 
 
 class FakeGraph:
-    async def astream(self, initial_state):
+    def stream(self, initial_state):
         yield {"router": {"next": "music_node", "safety_violation": False}}
         yield {
             "music_node": {

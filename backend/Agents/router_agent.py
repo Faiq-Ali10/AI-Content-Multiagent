@@ -395,7 +395,7 @@ USER INPUT
 
         return node_result
 
-    async def voice_over_node(self, state: AgentState) -> dict:
+    def voice_over_node(self, state: AgentState) -> dict:
         logger.agent_history("Entering voice over agent")
         logger.dev_state("VoiceOver · entry", dict(state))
 
@@ -410,7 +410,7 @@ USER INPUT
         }
 
         try:
-            result = await self.voice_engine.ainvoke(invoke_input)
+            result = self.voice_engine.invoke(invoke_input)
 
             new_messages = state.get("messages", []) + [
                 AIMessage(
