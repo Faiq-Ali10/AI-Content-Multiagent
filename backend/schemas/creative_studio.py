@@ -1,17 +1,20 @@
-from typing import Any, Literal
+from typing import Any, Literal, Optional, Dict, List
 
 from pydantic import BaseModel, Field
 
 
 class ChatContextMessage(BaseModel):
-    role: Literal["user", "assistant"]
+    role: str
     content: str
 
 
 class GenerateRequest(BaseModel):
     input: str
-    chat_context: list[ChatContextMessage] = Field(default_factory=list)
+
+    # === NEW PLANNER MEMORY FIELDS ===
+    chat_context: List[ChatContextMessage] = []
     planner_summary: str = ""
+
     previous_music: str = ""
     previous_image: str = ""
     previous_voice: str = ""
@@ -20,8 +23,8 @@ class GenerateRequest(BaseModel):
     session_id: str = ""
     last_active_agent: str = "None"
     size_choice: int = 3
-    target_duration: int | None = None
-    previous_settings: dict[str, Any] = Field(default_factory=dict)
+    target_duration: Optional[int] = None
+    previous_settings: Dict[str, Any] = {}
 
 
 class VideoUploadResponse(BaseModel):

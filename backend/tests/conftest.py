@@ -15,7 +15,7 @@ if str(BACKEND_ROOT) not in sys.path:
 
 
 class FakeGraph:
-    def stream(self, initial_state):
+    async def astream(self, initial_state):
         yield {"router": {"next": "music_node", "safety_violation": False}}
         yield {
             "music_node": {
@@ -42,6 +42,7 @@ def app_module():
     fake_router_module.ContentRouter = FakeContentRouter
     sys.modules["agents.router_agent"] = fake_router_module
     sys.modules.pop("main", None)
+    sys.modules.pop("routers.generation", None)
     return importlib.import_module("main")
 
 

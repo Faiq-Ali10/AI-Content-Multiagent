@@ -147,24 +147,6 @@ class ContentRouter:
                     last_message = msg.content
                     break
 
-            has_agent_response = any(
-                isinstance(msg, AIMessage)
-                and msg.name
-                in (
-                    "planner_node",
-                    "voice_over_node",
-                    "sfx_node",
-                    "music_node",
-                    "image_node",
-                    "video_node",
-                    "subtitle_node",
-                )
-                for msg in messages
-            )
-
-            if has_agent_response:
-                return {"next": END, "reasoning": "Task complete."}
-
             last_active_agent = state.get("last_active_agent") or "None"
             video_loaded = "Yes" if state.get("video_b64") else "No"
 
@@ -677,12 +659,12 @@ USER INPUT
 
         workflow.add_conditional_edges("router", lambda state: state.get("next", END))
 
-        workflow.add_edge("planner_node", "router")
-        workflow.add_edge("voice_over_node", "router")
-        workflow.add_edge("sfx_node", "router")
-        workflow.add_edge("music_node", "router")
-        workflow.add_edge("image_node", "router")
-        workflow.add_edge("video_node", "router")
-        workflow.add_edge("subtitle_node", "router")
+        workflow.add_edge("planner_node", END)
+        workflow.add_edge("voice_over_node", END)
+        workflow.add_edge("sfx_node", END)
+        workflow.add_edge("music_node", END)
+        workflow.add_edge("image_node", END)
+        workflow.add_edge("video_node", END)
+        workflow.add_edge("subtitle_node", END)
 
         return workflow.compile()
