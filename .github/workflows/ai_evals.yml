@@ -42,7 +42,7 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
         run: |
-          python -m pytest tests/evals/planner_agent/
+          PYTHONPATH="$(pwd)" python -m pytest tests/evals/planner_agent/
           
       - name: Cooldown (60s)
         if: always()
@@ -56,7 +56,7 @@ jobs:
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
         if: always()
         run: |
-          python -m pytest tests/evals/voice_agent/
+          PYTHONPATH="$(pwd)" python -m pytest tests/evals/voice_agent/
           
       - name: Cooldown (60s)
         if: always()
@@ -70,7 +70,7 @@ jobs:
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
         if: always()
         run: |
-          python -m pytest tests/evals/sfx_agent/
+          PYTHONPATH="$(pwd)" python -m pytest tests/evals/sfx_agent/
           
       - name: Cooldown (60s)
         if: always()
@@ -84,7 +84,7 @@ jobs:
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
         if: always()
         run: |
-          python -m pytest tests/evals/video_agent/
+          PYTHONPATH="$(pwd)" python -m pytest tests/evals/video_agent/
           
       - name: Cooldown (60s)
         if: always()
@@ -98,7 +98,7 @@ jobs:
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
         if: always()
         run: |
-          python -m pytest tests/evals/music_agent/
+          PYTHONPATH="$(pwd)" python -m pytest tests/evals/music_agent/
           
       - name: Cooldown (60s)
         if: always()
@@ -112,4 +112,4 @@ jobs:
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
         if: always()
         run: |
-          python -m pytest tests/evals/image_agent/
+          PYTHONPATH="$(pwd)" python -m pytest tests/evals/image_agent/
