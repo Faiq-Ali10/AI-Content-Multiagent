@@ -116,3 +116,18 @@ temp/
 *.sln
 *.sw?
 Thumbs.db
+ 
+# -------------------------
+# DeepEval
+# -------------------------
+.deepeval/
+
+# -------------------------
+# Generated Media (Backend)
+# -------------------------
+backend/generated_media/
+
+# -------------------------
+# Agents Config
+# -------------------------
+.agents/
