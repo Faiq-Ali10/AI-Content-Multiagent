@@ -13,5 +13,4 @@ class Settings:
     HF_TOKEN = os.getenv("HF_TOKEN")
     POLLINATIONS_KEY = os.getenv("POLLINATIONS_API_KEY")
     GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-    GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
     APP_ENV: str = os.getenv("APP_ENV", "development")

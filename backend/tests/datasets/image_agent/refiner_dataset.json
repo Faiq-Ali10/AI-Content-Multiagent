@@ -1,0 +1,20 @@
+[
+    {
+        "id": "basic_prompt_expansion",
+        "original": "a cat on a sofa",
+        "previous": "",
+        "expected_criteria": "The response must expand 'a cat on a sofa' into a highly detailed visual description, including lighting, composition, camera angle, and artistic style. It must preserve the core subject (a cat on a sofa) without hallucinating completely unrelated main subjects."
+    },
+    {
+        "id": "multi_turn_edit",
+        "original": "add neon lights",
+        "previous": "a futuristic city street at night",
+        "expected_criteria": "The response must combine the previous context ('a futuristic city street at night') with the new request ('add neon lights') to create a cohesive, highly detailed visual description. It must clearly feature neon lights illuminating a futuristic city street."
+    },
+    {
+        "id": "vague_prompt_expansion",
+        "original": "nature",
+        "previous": "",
+        "expected_criteria": "The response must take the vague concept of 'nature' and invent a specific, highly detailed nature scene (e.g., a forest, mountain, or waterfall). It must specify lighting, composition, and mood, creating a vivid picture from the vague starting point."
+    }
+]

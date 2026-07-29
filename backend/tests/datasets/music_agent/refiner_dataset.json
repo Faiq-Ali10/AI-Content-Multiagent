@@ -1,0 +1,20 @@
+[
+    {
+        "id": "basic_music_expansion",
+        "original": "lofi hip hop beat",
+        "previous": "",
+        "expected_criteria": "The response must expand the request 'lofi hip hop beat' into a detailed musical prompt specifying genre, instrumentation (e.g., vinyl crackle, sampled drums, rhodes piano), tempo, and mood. It must preserve the core lo-fi hip hop vibe."
+    },
+    {
+        "id": "multi_turn_music_edit",
+        "original": "add energetic electric guitar solos",
+        "previous": "chill synthwave track",
+        "expected_criteria": "The response must combine the previous context ('chill synthwave track') with the new request ('add energetic electric guitar solos') into a cohesive prompt. It should describe a synthwave track that incorporates energetic electric guitar solos."
+    },
+    {
+        "id": "vague_music_expansion",
+        "original": "relaxing background sound",
+        "previous": "",
+        "expected_criteria": "The response must take the vague concept of 'relaxing background sound' and invent a specific, detailed musical or ambient soundscape (e.g., ambient pads, slow tempo acoustic guitar, or nature sounds with soft chords). It must specify instrumentation, tempo, and mood. (Note: terms like 'ambient texture' perfectly preserve the 'background sound' vibe and should not be penalized)."
+    }
+]

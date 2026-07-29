@@ -6,7 +6,7 @@ def voice_over_parser_prompt(input_text: str, previous: str = None) -> str:
         Extract the script and voice profile from the user request.
         
         Return your answer in strictly valid JSON format with exactly five keys using these EXACT domains:
-        * "transcript": The exact words to be spoken.
+        * "transcript": The exact words to be spoken. CRITICAL: You MUST expand all text slang, abbreviations, and acronyms into full readable words (e.g., convert "ILU" to "I love you", "brb" to "be right back", "btw" to "by the way").
         * "gender": Choose ONLY from ["Male", "Female"].
         * "speed": The rate adjustment. Domain: a string from ["-50%", "-25%", "+0%", "+25%", "+50%"].
         * "pitch": The vocal frequency. Domain: a string from ["-20Hz", "-10Hz", "+0Hz", "+10Hz", "+20Hz"].
@@ -42,7 +42,7 @@ def voice_over_parser_prompt(input_text: str, previous: str = None) -> str:
         3. If it is a new request, ignore previous context.
         
         Return your answer in strictly valid JSON format with these domains:
-        * "transcript": The full updated script.
+        * "transcript": The exact words to be spoken. CRITICAL: You MUST expand all text slang, abbreviations, and acronyms into full readable words (e.g., convert "ILU" to "I love you", "brb" to "be right back", "btw" to "by the way").
         * "gender": ["Male", "Female"].
         * "speed": ["-50%", "-25%", "+0%", "+25%", "+50%"].
         * "pitch": ["-20Hz", "-10Hz", "+0Hz", "+10Hz", "+20Hz"].

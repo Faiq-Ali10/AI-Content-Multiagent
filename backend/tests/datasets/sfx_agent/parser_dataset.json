@@ -1,0 +1,32 @@
+[
+    {
+        "id": "category_a_mouth",
+        "original": "someone eating chips loudly",
+        "previous": "",
+        "expected_criteria": "CRITICAL: The output must describe eating chips and append ', close up ASMR mouth sound, isolated, zero background noise'. Do NOT penalize descriptive adjectives (e.g. crunchy, loud) as filler."
+    },
+    {
+        "id": "category_b_foley",
+        "original": "closing a heavy wooden door",
+        "previous": "",
+        "expected_criteria": "CRITICAL: The output must describe a heavy wooden door closing and append ', realistic physical foley'. Do NOT penalize descriptive adjectives."
+    },
+    {
+        "id": "category_c_cinematic",
+        "original": "massive sci-fi laser explosion",
+        "previous": "",
+        "expected_criteria": "CRITICAL: The output must describe a sci-fi laser explosion and append ', heavy cinematic impact, massive sound'. Do NOT penalize descriptive adjectives."
+    },
+    {
+        "id": "category_d_ambience",
+        "original": "rain hitting a tin roof",
+        "previous": "",
+        "expected_criteria": "CRITICAL: The output must describe ambient rain on a roof and append ', continuous ambient background loop'. Prepositions like 'on' or 'in' are NOT filler."
+    },
+    {
+        "id": "multi_turn_contextual",
+        "original": "make the footsteps heavier",
+        "previous": "walking on gravel",
+        "expected_criteria": "CRITICAL: The output must combine 'heavy' and 'gravel footsteps' and append ', realistic physical foley'. Do not penalize for retaining context."
+    }
+]

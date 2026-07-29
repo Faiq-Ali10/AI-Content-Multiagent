@@ -13,7 +13,7 @@ class LLM_Model:
     def __init__(
         self,
         temperature,
-        model_name="meta-llama/llama-4-scout-17b-16e-instruct",
+        model_name="llama-3.3-70b-versatile",
         api_key=None,
     ) -> None:
         from langchain_groq import ChatGroq
@@ -22,6 +22,7 @@ class LLM_Model:
             model=model_name,
             temperature=temperature,
             api_key=api_key or Settings.GROQ_API_KEY,
+            max_retries=5
         )
 
     def get_model(self):

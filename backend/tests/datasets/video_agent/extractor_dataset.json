@@ -1,0 +1,38 @@
+[
+    {
+        "id": "basic_extraction_no_filler",
+        "original": "give me a video of a fast cheetah running",
+        "previous": "",
+        "must_contain_any": ["cheetah"],
+        "must_not_contain": ["video", "give", "me", "the", "a", "of"],
+        "min_words": 2,
+        "max_words": 4
+    },
+    {
+        "id": "follow_up_modification",
+        "original": "make it raining",
+        "previous": "dark city street",
+        "must_contain_any": ["raining", "rain"],
+        "must_not_contain": ["make", "it"],
+        "min_words": 2,
+        "max_words": 4
+    },
+    {
+        "id": "completely_new_override",
+        "original": "actually I want a sunny beach now",
+        "previous": "snowy mountain peak",
+        "must_contain_any": ["sunny", "beach"],
+        "must_not_contain": ["snowy", "mountain", "peak", "actually", "want", "now"],
+        "min_words": 2,
+        "max_words": 4
+    },
+    {
+        "id": "completely_new_no_cancel",
+        "original": "generate a person drinking coffee",
+        "previous": "flying drone footage",
+        "must_contain_any": ["coffee", "drinking"],
+        "must_not_contain": ["flying", "drone", "footage", "generate"],
+        "min_words": 2,
+        "max_words": 4
+    }
+]

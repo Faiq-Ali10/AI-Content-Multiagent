@@ -23,3 +23,16 @@ openai-whisper==20250625
 pytest==9.1.1
 python-multipart==0.0.32
 
+# --- AI Evaluation & Observability ---
+# arize-phoenix (full package) is intentionally excluded: it registers a
+# pytest11 entry-point plugin that imports phoenix/__init__.py before
+# conftest.py runs, causing a phoenix.evals.models import crash in
+# arize-phoenix-evals 3.x. Use arize-phoenix-otel instead — it is the
+# lightweight OTel exporter with no pytest plugin and no evals dependency.
+# Run the Phoenix UI separately: python -m phoenix.server.main serve
+deepeval>=4.1.3
+arize-phoenix-otel>=0.16.1
+openinference-instrumentation-langchain>=0.1.30
+opentelemetry-sdk>=1.29.0
+opentelemetry-exporter-otlp>=1.29.0
+

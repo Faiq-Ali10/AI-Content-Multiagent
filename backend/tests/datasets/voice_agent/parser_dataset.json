@@ -1,0 +1,33 @@
+[
+    {
+        "id": "basic_request",
+        "original": "Make a fast male voice say hello in a British accent",
+        "previous_transcript": "",
+        "previous_settings": {},
+        "expected_criteria": "CRITICAL: The transcript must be 'hello' (or similar capitalization). The 'gender' must be 'Male'. The 'speed' must be a positive percentage (e.g., '+25%'). The 'pitch' must be standard. The 'voice_type' MUST exactly match 'en-GB-RyanNeural' because it is the only British male voice."
+    },
+    {
+        "id": "script_edit_keep_settings",
+        "original": "add the word Faiq to the end",
+        "previous_transcript": "I love you",
+        "previous_settings": {
+            "gender": "Male",
+            "speed": "+0%",
+            "pitch": "-10Hz",
+            "voice_type": "en-US-ChristopherNeural"
+        },
+        "expected_criteria": "The parsed JSON output must recognize this as a script edit. It must update the 'transcript' to include the new text (e.g., 'I love you Faiq'), but it MUST strictly maintain ALL previous_settings ('gender': 'Male', 'speed': '+0%', 'pitch': '-10Hz', 'voice_type': 'en-US-ChristopherNeural')."
+    },
+    {
+        "id": "setting_edit_keep_script",
+        "original": "make it very slow",
+        "previous_transcript": "Hello",
+        "previous_settings": {
+            "gender": "Female",
+            "speed": "+0%",
+            "pitch": "+0Hz",
+            "voice_type": "en-US-AriaNeural"
+        },
+        "expected_criteria": "The parsed JSON output must recognize this as a settings edit. It must strictly maintain the 'transcript' as 'Hello', but MUST update the 'speed' setting to a negative percentage (e.g., '-50%') while keeping all other previous_settings intact."
+    }
+]

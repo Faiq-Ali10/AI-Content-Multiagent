@@ -44,9 +44,47 @@ async def cleanup_old_media():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # --- Skip all tracing when running under pytest or DeepEval.
+    #     PYTEST_CURRENT_TEST is set automatically by pytest for every test.
+    #     TESTING is set explicitly in tests/conftest.py before any imports.
+    _is_test_run = (
+        "PYTEST_CURRENT_TEST" in os.environ
+        or os.getenv("TESTING", "false").lower() == "true"
+    )
+
+    if _is_test_run:
+        logger.app_system(
+            "Observability disabled — test environment detected "
+            "(PYTEST_CURRENT_TEST or TESTING=true). "
+            "Only real API traffic will be traced."
+        )
+    else:
+        # --- Lazy imports: only executed when the real server boots.
+        #     Uses arize-phoenix-otel (lightweight, no pytest plugin conflict).
+        #     To view traces locally, run the Phoenix UI separately:
+        #       pip install arize-phoenix
+        #       python -m phoenix.server.main serve
+        try:
+            from phoenix.otel import register
+            from openinference.instrumentation.langchain import LangChainInstrumentor
+
+            register(
+                project_name="multiagent-ai-studio",
+                endpoint="http://localhost:6006/v1/traces",
+            )
+            LangChainInstrumentor().instrument()
+
+            logger.app_system("OpenTelemetry + Phoenix instrumentation initialised")
+        except Exception as e:
+            logger.errors(
+                "Observability init failed — continuing without tracing",
+                extra_fields={"error": str(e)},
+            )
+
     janitor_task = asyncio.create_task(cleanup_old_media())
     yield
     janitor_task.cancel()
+
 
 app = FastAPI(title="AI Creative Studio API", lifespan=lifespan)
 

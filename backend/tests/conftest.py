@@ -1,5 +1,17 @@
 from __future__ import annotations
 
+# ---------------------------------------------------------------------------
+# Set TESTING flag as early as possible — before any other imports.
+# `from __future__` must be the first statement, so os import comes right after.
+# main.py reads this flag inside lifespan() to skip Phoenix/OTel init,
+# ensuring no tracing side-effects during pytest or DeepEval test runs.
+# ---------------------------------------------------------------------------
+import os
+os.environ["TESTING"] = "true"
+
+from dotenv import load_dotenv
+env_path = os.path.join(os.path.dirname(__file__), "..", ".env")
+load_dotenv(env_path)
 import importlib
 import sys
 import types
@@ -49,3 +61,15 @@ def app_module():
 @pytest.fixture()
 def client(app_module):
     return TestClient(app_module.app)
+
+import pytest
+import time
+
+@pytest.fixture(autouse=True)
+def slow_down_tests():
+    """
+    Automatically runs before and after every single test.
+    Forces a 4-second delay after each test to let the Groq Token-Per-Minute limit cool down.
+    """
+    yield # Let the test run
+    time.sleep(4) # Pause for 4 seconds before the next test starts

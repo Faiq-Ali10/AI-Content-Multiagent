@@ -108,7 +108,6 @@ frontend/
   - HuggingFace Token (for transformers)
   - Pexels API (for image search)
   - Pollinations API (for image generation)
-  - Google API (for various services)
 
 ### Installation
 
@@ -124,7 +123,6 @@ frontend/
    HF_TOKEN=your_huggingface_token
    PEXELS_API_KEY=your_pexels_key
    POLLINATIONS_API_KEY=your_pollinations_key
-   GOOGLE_API_KEY=your_google_key
    ```
 
 3. **Backend Setup**

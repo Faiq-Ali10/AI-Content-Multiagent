@@ -181,35 +181,3 @@ class VoiceAgent:
         workflow.set_finish_point("generator")
 
         return workflow.compile()
-
-
-if __name__ == "__main__":
-    agent = VoiceAgent()
-    app = agent.get_app()
-
-    # Initial Test
-    test_prompt = "Say 'Hello Faiq, your agent is ready,  how can i help you you can ask me anything' in a sweet female voice"
-    logger.app_system("Voice agent test turn 1", extra_fields={"prompt": test_prompt})
-    state_1 = app.invoke({"original": test_prompt})
-
-    # Follow-up Test (Sticky Memory Check)
-    follow_up = "Now add 'Let's build something amazing' at the end"
-    logger.app_system("Voice agent test turn 2", extra_fields={"prompt": follow_up})
-    # We pass the full state back to maintain memory
-    state_2 = app.invoke(
-        {
-            "original": follow_up,
-            "previous_transcript": state_1.get("previous_transcript"),
-            "previous_settings": state_1.get("previous_settings"),
-        }
-    )
-
-    # Save final result
-    audio_data = state_2.get("audio_b64")
-    if audio_data:
-        with open("final_output.mp3", "wb") as f:
-            f.write(base64.b64decode(audio_data))
-        logger.app_system(
-            "Final voice with memory saved",
-            extra_fields={"output_path": "final_output.mp3"},
-        )
