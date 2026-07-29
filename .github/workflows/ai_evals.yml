@@ -16,7 +16,7 @@ jobs:
   ai-evals:
     runs-on: ubuntu-latest
     env:
-      PYTHONPATH: .
+      PYTHONPATH: ${{ github.workspace }}/backend
     defaults:
       run:
         working-directory: ./backend
