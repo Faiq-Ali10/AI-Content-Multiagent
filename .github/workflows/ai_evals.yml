@@ -15,6 +15,8 @@ on:
 jobs:
   ai-evals:
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: .
     defaults:
       run:
         working-directory: ./backend
@@ -36,12 +38,11 @@ jobs:
       - name: Test Planner Agent
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
         run: |
-          pytest tests/evals/planner_agent/
+          python -m pytest tests/evals/planner_agent/
           
       - name: Cooldown (60s)
         if: always()
@@ -50,13 +51,12 @@ jobs:
       - name: Test Voice Agent
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
         if: always()
         run: |
-          pytest tests/evals/voice_agent/
+          python -m pytest tests/evals/voice_agent/
           
       - name: Cooldown (60s)
         if: always()
@@ -65,13 +65,12 @@ jobs:
       - name: Test SFX Agent
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
         if: always()
         run: |
-          pytest tests/evals/sfx_agent/
+          python -m pytest tests/evals/sfx_agent/
           
       - name: Cooldown (60s)
         if: always()
@@ -80,13 +79,12 @@ jobs:
       - name: Test Video Agent
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
         if: always()
         run: |
-          pytest tests/evals/video_agent/
+          python -m pytest tests/evals/video_agent/
           
       - name: Cooldown (60s)
         if: always()
@@ -95,13 +93,12 @@ jobs:
       - name: Test Music Agent
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
         if: always()
         run: |
-          pytest tests/evals/music_agent/
+          python -m pytest tests/evals/music_agent/
           
       - name: Cooldown (60s)
         if: always()
@@ -110,10 +107,9 @@ jobs:
       - name: Test Image Agent
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
         if: always()
         run: |
-          pytest tests/evals/image_agent/
+          python -m pytest tests/evals/image_agent/
