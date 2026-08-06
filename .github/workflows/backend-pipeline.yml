@@ -6,11 +6,13 @@ on:
       - main
     paths:
       - 'backend/**'
+      - '.github/workflows/backend-pipeline.yml'
   pull_request:
     branches:
       - main
     paths:
       - 'backend/**'
+      - '.github/workflows/backend-pipeline.yml'
 
 jobs:
   tests:
@@ -104,4 +106,3 @@ jobs:
         run: |
           docker build -t $REGISTRY/$REPOSITORY:$IMAGE_TAG ./backend
           docker push $REGISTRY/$REPOSITORY:$IMAGE_TAG
-

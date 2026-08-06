@@ -6,11 +6,13 @@ on:
       - main
     paths:
       - 'frontend/**'
+      - '.github/workflows/frontend-pipeline.yml'
   pull_request:
     branches:
       - main
     paths:
       - 'frontend/**'
+      - '.github/workflows/frontend-pipeline.yml'
 
 jobs:
   test:
@@ -50,7 +52,6 @@ jobs:
       - name: Checkout repository code
         uses: actions/checkout@v4
 
-      # Add this step to cache your dependencies for the build!
       - name: Setup Node.js 
         uses: actions/setup-node@v4
         with:
