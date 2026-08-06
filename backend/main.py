@@ -44,22 +44,28 @@ async def cleanup_old_media():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # --- Skip all tracing when running under pytest or DeepEval.
+    # --- Skip tracing in production or when running under pytest/DeepEval.
     #     PYTEST_CURRENT_TEST is set automatically by pytest for every test.
     #     TESTING is set explicitly in tests/conftest.py before any imports.
+    app_env = os.getenv("APP_ENV", "development").strip().lower()
     _is_test_run = (
         "PYTEST_CURRENT_TEST" in os.environ
         or os.getenv("TESTING", "false").lower() == "true"
     )
 
-    if _is_test_run:
+    if app_env == "production":
+        logger.app_system(
+            "Observability disabled — production environment detected (APP_ENV=production). "
+            "Phoenix/OpenTelemetry tracing skipped."
+        )
+    elif _is_test_run:
         logger.app_system(
             "Observability disabled — test environment detected "
             "(PYTEST_CURRENT_TEST or TESTING=true). "
             "Only real API traffic will be traced."
         )
     else:
-        # --- Lazy imports: only executed when the real server boots.
+        # --- Lazy imports: only executed in development mode when the real server boots.
         #     Uses arize-phoenix-otel (lightweight, no pytest plugin conflict).
         #     To view traces locally, run the Phoenix UI separately:
         #       pip install arize-phoenix
@@ -101,6 +107,7 @@ app.add_middleware(
 
 app.include_router(generation_router)
 
+# Running uvicorn server
 if __name__ == "__main__":
     import uvicorn
 

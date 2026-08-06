@@ -1,0 +1,74 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+.pytest_cache/
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment files (don't copy local .env into image)
+.env
+.env.local
+
+# Docker files (not needed in image context)
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Node (if any frontend)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.gitpod.yml
+
+# Misc
+README.md
+LICENSE
+*.md
+.editorconfig
+
+# Testing
+tests/
+test/
+tests.py
+test_*.py
+*_test.py
