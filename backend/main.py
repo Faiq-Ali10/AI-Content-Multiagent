@@ -105,6 +105,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.get("/")
+def root():
+    return {"status": "healthy"}
+
 app.include_router(generation_router)
 #main
 if __name__ == "__main__":
