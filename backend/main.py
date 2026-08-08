@@ -95,7 +95,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="AI Creative Studio API", lifespan=lifespan)
 
 os.makedirs(MEDIA_DIR, exist_ok=True)
-app.mount("/media", StaticFiles(directory=MEDIA_DIR), name="media")
+app.mount("/api/media", StaticFiles(directory=MEDIA_DIR), name="media")
 
 app.add_middleware(
     CORSMiddleware,

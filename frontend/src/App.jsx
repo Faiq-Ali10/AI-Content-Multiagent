@@ -3,8 +3,8 @@ import Topbar from './components/Topbar';
 import ChatArea from './components/ChatArea';
 import InputBar from './components/InputBar';
 
-const BACKEND_URL = 'http://localhost:8000/api/generate';
-const UPLOAD_URL = 'http://localhost:8000/api/upload_video';
+const BACKEND_URL = '/api/generate';
+const UPLOAD_URL = '/api/upload_video';
 const SS_KEY = 'dottie_state';
 
 function loadState() {

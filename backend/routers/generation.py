@@ -198,7 +198,8 @@ async def generate(req: GenerateRequest):
                     if media_data is not None:
                         with open(filepath, "wb") as f:
                             f.write(raw_bytes)
-                        media_url = f"http://localhost:8000/media/{filename}"
+                        media_base_url = os.getenv("MEDIA_URL", "http://localhost:8000/media").rstrip("/")
+                        media_url = f"{media_base_url}/{filename}"
                         media_data = None
                 except Exception as e:
                     raise MediaStorageError(

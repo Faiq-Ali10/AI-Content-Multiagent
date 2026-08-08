@@ -14,3 +14,4 @@ class Settings:
     POLLINATIONS_KEY = os.getenv("POLLINATIONS_API_KEY")
     GROQ_API_KEY = os.getenv("GROQ_API_KEY")
     APP_ENV: str = os.getenv("APP_ENV", "development")
+    MEDIA_URL: str = os.getenv("MEDIA_URL", "http://localhost:8000/media")
